@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlashVocab 4s — Học Từ Vựng Cấp Tốc (370 Từ U4 & Mid Test)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">4s</div>
+        <div>
+          <h1>FlashVocab 4s</h1>
+          <p class="subtitle">English 12 U4 &amp; Mid Test • Học cấp tốc đủ <span id="totalWordsBadge">370</span> từ</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-btn active" data-view="play" id="tabPlay">⚡ Luyện cấp tốc</button>
+        <button class="nav-btn" data-view="list" id="tabList">📚 Kho từ (<span id="listCountBadge">370</span>)</button>
+      </nav>
+    </header>
+
+    <!-- Global Mastery Progress Banner -->
+    <section class="stats-bar">
+      <div class="stat-pill mastered">
+        <span class="stat-label">Đã thuộc</span>
+        <strong id="statMastered">0</strong>
+        <span class="stat-sub">/ <span id="statTotal">370</span></span>
+      </div>
+      <div class="stat-pill unseen">
+        <span class="stat-label">Chưa học</span>
+        <strong id="statUnseen">370</strong>
+      </div>
+      <div class="stat-pill review" id="btnQuickReview" title="Bấm để test lại ngay các từ quá 4s hoặc sai">
+        <span class="stat-label">Quá 4s / Cần ôn</span>
+        <strong id="statReview">0</strong>
+      </div>
+      <div class="stat-pill hard" id="btnQuickHard" title="Bấm để test lại các từ sai nhiều lần">
+        <span class="stat-label">Sai nhiều lần</span>
+        <strong id="statHard">0</strong>
+      </div>
+      <div class="stat-pill streak">
+        <span class="stat-label">Combo đúng</span>
+        <strong id="statStreak">0</strong>
+      </div>
+    </section>
+
+    <div class="overall-progress-wrap">
+      <div class="overall-progress-track">
+        <div class="overall-progress-fill" id="overallProgressFill" style="width: 0%"></div>
+      </div>
+      <span class="overall-progress-text" id="overallProgressText">0% hoàn thành (0/370)</span>
+    </div>
+
+    <!-- PLAY VIEW -->
+    <main id="viewPlay" class="view active">
+      <!-- Mode & Deck Controls -->
+      <section class="control-panel">
+        <div class="control-group">
+          <span class="control-title">Chế độ chơi</span>
+          <div class="segmented" id="modeSwitch">
+            <button class="seg-btn active" data-mode="vi-to-en">🇻🇳 Hiện Việt → Nhập Anh</button>
+            <button class="seg-btn" data-mode="en-to-vi">🇬🇧 Hiện Anh → Nhập Việt</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-title">Nguồn từ kiểm tra</span>
+          <select id="deckFilter" class="select-ctrl">
+            <option value="unfinished">Tất cả từ chưa thuộc (Đảm bảo xong 100%)</option>
+            <option value="review">Chỉ từ quá 4s &amp; sai (Kiểm tra lại)</option>
+            <option value="hard">Chỉ từ sai nhiều lần (Test lặp gắt)</option>
+            <option value="all">Tất cả kho (kể cả đã thuộc)</option>
+            <option value="batch-1">Chặng 1 (Từ #1 – #50)</option>
+            <option value="batch-2">Chặng 2 (Từ #51 – #100)</option>
+            <option value="batch-3">Chặng 3 (Từ #101 – #150)</option>
+            <option value="batch-4">Chặng 4 (Từ #151 – #200)</option>
+            <option value="batch-5">Chặng 5 (Từ #201 – #250)</option>
+            <option value="batch-6">Chặng 6 (Từ #251 – #300)</option>
+            <option value="batch-7">Chặng 7 (Từ #301 – Hết)</option>
+          </select>
+        </div>
+
+        <div class="control-group compact-toggles">
+          <label class="toggle-chip" title="Giới hạn thời gian mỗi câu">
+            <span>⏱️ Thời gian:</span>
+            <select id="timeLimitSelect" class="mini-select">
+              <option value="4" selected>4 giây (Chuẩn)</option>
+              <option value="6">6 giây</option>
+              <option value="8">8 giây</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkIncludeStructures" checked />
+            <span>Gồm 18 Structures</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkSound" checked />
+            <span>Âm thanh</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkAutoAdvance" checked />
+            <span>Tự qua câu</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Active Card Arena -->
+      <section class="arena-card" id="arenaCard">
+        <!-- Idle / Start Screen -->
+        <div id="stateIdle" class="arena-state">
+          <div class="idle-icon">⚡</div>
+          <h2 id="idleTitle">Sẵn sàng bứt tốc 4 giây/từ?</h2>
+          <p id="idleDesc" class="muted">
+            Mỗi từ chỉ có <strong>4 giây</strong> để phản xạ. Quá 4 giây hoặc trả lời sai sẽ tự động lưu vào hàng đợi <strong>Kiểm tra lại</strong>. Sai nhiều lần sẽ phải test lại đúng nhiều lần liên tiếp để đảm bảo thuộc làu toàn bộ hơn 300 từ!
+          </p>
+          <div class="idle-actions">
+            <button id="btnStart" class="btn-primary btn-lg">▶ Bắt đầu ngay (Enter)</button>
+          </div>
+          <div class="shortcut-hints">
+            <span><kbd>Enter</kbd> Gửi đáp án / Tiếp tục</span>
+            <span><kbd>Tab</kbd> Nghe phát âm</span>
+            <span><kbd>Esc</kbd> Tạm dừng</span>
+          </div>
+        </div>
+
+        <!-- Playing State -->
+        <div id="statePlaying" class="arena-state hidden">
+          <div class="card-top-meta">
+            <div class="meta-left">
+              <span class="badge-num" id="cardNum">#1</span>
+              <span class="badge-pos" id="cardPos">idiom</span>
+              <span class="badge-status hidden" id="cardRetryBadge">Ôn lại</span>
+            </div>
+            <div class="meta-right">
+              <span class="queue-info" id="queueRemainingText">Còn lại: 370</span>
+              <button id="btnPause" class="btn-ghost btn-sm" title="Tạm dừng (Esc)">⏸ Tạm dừng</button>
+            </div>
+          </div>
+
+          <!-- 4s Countdown Bar -->
+          <div class="timer-row">
+            <div class="timer-track">
+              <div class="timer-fill" id="timerFill"></div>
+            </div>
+            <div class="timer-num" id="timerNum">4.0s</div>
+          </div>
+
+          <!-- Prompt Area -->
+          <div class="prompt-box">
+            <div class="prompt-direction" id="promptDirection">NHẬP TỪ TIẾNG ANH</div>
+            <div class="prompt-main" id="promptMain">cảm giác bồn chồn</div>
+            <div class="prompt-sub" id="promptSub">
+              <span id="promptIpa" class="ipa-text"></span>
+              <button id="btnSpeak" class="btn-speak hidden" type="button" title="Nghe phát âm (Tab)">🔊 Nghe</button>
+            </div>
+          </div>
+
+          <!-- Answer Input -->
+          <form id="answerForm" class="answer-form" autocomplete="off">
+            <input
+              type="text"
+              id="answerInput"
+              class="answer-input"
+              placeholder="Gõ câu trả lời nhanh rồi nhấn Enter..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button type="submit" class="btn-submit" id="btnSubmit">Kiểm tra ↵</button>
+          </form>
+
+          <!-- Feedback Banner -->
+          <div id="feedbackBox" class="feedback-box hidden">
+            <div class="feedback-header">
+              <span id="feedbackTitle" class="feedback-title"></span>
+              <span id="feedbackRuleNote" class="feedback-rule"></span>
+            </div>
+            <div class="feedback-answer">
+              <strong id="fbEn"></strong>
+              <span id="fbIpa" class="ipa-text"></span>
+              <span id="fbPos" class="badge-pos"></span>
+            </div>
+            <div class="feedback-vi" id="fbVi"></div>
+            <div class="feedback-syn" id="fbSyn"></div>
+            <div class="feedback-actions">
+              <button type="button" id="btnNextCard" class="btn-primary btn-sm">Câu tiếp theo (Enter)</button>
+              <button type="button" id="btnMarkCorrect" class="btn-ghost btn-sm hidden" title="Nếu bạn gõ đúng ý nhưng khác cách diễn đạt">✓ Tôi trả lời đúng ý</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paused State -->
+        <div id="statePaused" class="arena-state hidden">
+          <div class="idle-icon">⏸</div>
+          <h2>Đang tạm dừng</h2>
+          <p class="muted">Tiến độ của bạn được lưu tự động. Nhấn Tiếp tục để đua tiếp 4 giây/từ.</p>
+          <div class="idle-actions">
+            <button id="btnResume" class="btn-primary btn-lg">▶ Tiếp tục (Enter)</button>
+            <button id="btnStop" class="btn-ghost">Dừng phiên này</button>
+          </div>
+        </div>
+
+        <!-- Completed State -->
+        <div id="stateDone" class="arena-state hidden">
+          <div class="idle-icon">🏆</div>
+          <h2 id="doneTitle">Hoàn thành xuất sắc!</h2>
+          <p id="doneDesc" class="muted"></p>
+          <div class="idle-actions">
+            <button id="btnRestartDeck" class="btn-primary btn-lg">🔄 Tiếp tục kiểm tra</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VOCAB LIST VIEW -->
+    <main id="viewList" class="view hidden">
+      <section class="list-toolbar">
+        <input type="search" id="searchInput" class="search-input" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+        <select id="listFilter" class="select-ctrl">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="review">Quá 4s / Cần kiểm tra lại</option>
+          <option value="hard">Sai nhiều lần (≥ 2 lần)</option>
+          <option value="unseen">Chưa học</option>
+          <option value="mastered">Đã thuộc (Mastered)</option>
+        </select>
+        <button id="btnResetProgress" class="btn-danger btn-sm" title="Xóa toàn bộ lịch sử học của chế độ hiện tại">🗑 Reset tiến độ</button>
+      </section>
+
+      <div class="list-meta-bar">
+        <span id="listShowingText">Hiển thị 0 từ</span>
+        <span class="muted">Đang xem tiến độ của chế độ: <strong id="listModeLabel">Việt → Anh</strong></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="vocab-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Từ vựng &amp; IPA</th>
+              <th>Loại</th>
+              <th>Nghĩa tiếng Việt</th>
+              <th>Trạng thái</th>
+              <th>Sai / Quá 4s</th>
+            </tr>
+          </thead>
+          <tbody id="vocabTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
